@@ -1,0 +1,18 @@
+[
+    {
+        "id": "5c7962615e5150b037e0a345a9d842cb",
+        "name": "John Cruz",
+        "amountCents": 250000,
+        "note": "",
+        "createdAt": "2026-12-10T06:30:07+08:00",
+        "status": "unpaid"
+    },
+    {
+        "id": "72762ae317939bbaaa86526d70fefa51",
+        "name": "Cris Buhayan",
+        "amountCents": 100000,
+        "note": "",
+        "createdAt": "2026-12-10T06:29:49+08:00",
+        "status": "unpaid"
+    }
+]

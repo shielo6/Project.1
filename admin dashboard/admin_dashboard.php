@@ -17,6 +17,13 @@ require_once __DIR__ . '/../utang_store.php';
 require_once __DIR__ . '/../inventory_store.php';
 require_once __DIR__ . '/../account_store.php';
 $serverOrders = loadAllCustomerOrders();
+if (($_GET['orders_json'] ?? '') === '1') {
+    header('Content-Type: application/json; charset=UTF-8');
+    header('Cache-Control: no-store');
+    echo json_encode($serverOrders, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    exit();
+}
+
 $debtCsrfToken = $_SESSION['debt_csrf_token'] ??= bin2hex(random_bytes(32));
 $inventoryCsrfToken = $_SESSION['inventory_csrf_token'] ??= bin2hex(random_bytes(32));
 $customerPasswordResetCsrfToken = $_SESSION['customer_password_reset_csrf_token'] ??= bin2hex(random_bytes(32));
@@ -714,11 +721,11 @@ if (is_array($debtRecords)) {
                     <div class="stats">
                         <div class="stat-card">
                             <div class="stat-label">Total Orders</div>
-                            <div class="stat-value" id="total_orders_value">128</div>
+                            <div class="stat-value" id="total_orders_value">0</div>
                         </div>
                         <div class="stat-card">
                             <div class="stat-label">Revenue</div>
-                            <div class="stat-value" id="revenue_value">₱18.4K</div>
+                            <div class="stat-value" id="revenue_value">PHP 0.00</div>
                         </div>
                         <div class="stat-card">
                             <div class="stat-label">Best Sellers</div>
@@ -902,19 +909,19 @@ if (is_array($debtRecords)) {
                     <div class="payout-list">
                         <div class="payout-item">
                             <strong>GCash</strong>
-                            <span class="payout-value" id="gcash_payout_value">₱4,200.00</span>
+                            <span class="payout-value" id="gcash_payout_value">PHP 0.00</span>
                         </div>
                         <div class="payout-item">
                             <strong>Maya</strong>
-                            <span class="payout-value" id="maya_payout_value">₱3,150.00</span>
+                            <span class="payout-value" id="maya_payout_value">PHP 0.00</span>
                         </div>
                         <div class="payout-item">
                             <strong>Cash on Delivery</strong>
-                            <span class="payout-value" id="cod_payout_value">₱2,850.00</span>
+                            <span class="payout-value" id="cod_payout_value">PHP 0.00</span>
                         </div>
                         <div class="payout-item">
                             <strong>Net Payout</strong>
-                            <span class="payout-value" id="net_payout_value">₱10,200.00</span>
+                            <span class="payout-value" id="net_payout_value">PHP 0.00</span>
                         </div>
                         <div class="payout-item">
                             <strong>Processing Fees</strong>
@@ -1073,6 +1080,21 @@ if (is_array($debtRecords)) {
         }
 
         function parseOrderDate(dateValue) {
+            if (typeof dateValue !== 'string') {
+                return null;
+            }
+
+            const displayDateMatch = dateValue.match(/^([A-Za-z]{3})\s+(\d{1,2}),\s+(\d{4})$/);
+            if (displayDateMatch) {
+                const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                const monthIndex = monthNames.indexOf(displayDateMatch[1]);
+                if (monthIndex >= 0) {
+                    const day = Number(displayDateMatch[2]);
+                    const year = Number(displayDateMatch[3]);
+                    return new Date(year, monthIndex, day);
+                }
+            }
+
             const parsed = new Date(dateValue);
             return Number.isNaN(parsed.getTime()) ? null : parsed;
         }
@@ -1450,14 +1472,35 @@ if (is_array($debtRecords)) {
         renderInventoryTable();
 
         const serverOrders = <?php echo json_encode($serverOrders, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
-        const recordedOrders = [...serverOrders];
-        for (let index = localStorage.length - 1; index >= 0; index -= 1) {
-            const key = localStorage.key(index);
-            if (!key || !key.startsWith('panaderia_recent_orders_')) {
-                continue;
+        let lastOrdersSnapshot = JSON.stringify(serverOrders);
+        let ordersRefreshInProgress = false;
+        window.setInterval(async () => {
+            if (ordersRefreshInProgress) {
+                return;
             }
-            localStorage.removeItem(key);
-        }
+            ordersRefreshInProgress = true;
+            try {
+                const response = await fetch('admin_dashboard.php?orders_json=1', {
+                    credentials: 'same-origin',
+                    cache: 'no-store',
+                    headers: { Accept: 'application/json' }
+                });
+                if (!response.ok) {
+                    throw new Error('Order refresh failed with HTTP ' + response.status);
+                }
+                const latestOrders = await response.json();
+                const latestSnapshot = JSON.stringify(latestOrders);
+                if (latestSnapshot !== lastOrdersSnapshot) {
+                    window.location.reload();
+                }
+            } catch (error) {
+                console.error('Could not refresh order records.', error);
+            } finally {
+                ordersRefreshInProgress = false;
+            }
+        }, 10000);
+
+        const recordedOrders = [...serverOrders];
 
         const paymentsNavItem = document.getElementById('payments_nav_item');
         renderSalesChart(serverOrders);

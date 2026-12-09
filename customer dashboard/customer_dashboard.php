@@ -365,6 +365,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['place_order'])) {
             $placedOrder = [
                 'id' => '#PP-' . date('ymdHis') . '-' . strtoupper(bin2hex(random_bytes(3))),
                 'date' => date('M j, Y'),
+                'createdAt' => date('Y-m-d\TH:i:sP'),
                 'customerName' => $customerName,
                 'customerEmail' => $customerEmail,
                 'status' => 'Success',

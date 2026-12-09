@@ -194,9 +194,9 @@ $showNewPasswordForm = $verifiedRole !== ''
     <main class="recovery-box">
         <h1><?php echo $showNewPasswordForm ? 'Set New Password' : 'Forgot Password?'; ?></h1>
         <p class="subtitle"><?php echo $showNewPasswordForm
-            ? 'Enter a new password for the Gmail account below.'
+            ? 'Enter and confirm your new password.'
             : ($demoEmailResetEnabled
-                ? 'Demo mode: enter your registered Gmail address to continue.'
+                ? 'Enter your registered Gmail address to continue.'
                 : 'Email-only password reset is disabled outside demo mode. Please contact the administrator.'); ?></p>
         <?php if ($message !== ''): ?>
             <p class="message error" role="alert"><?php echo htmlspecialchars($message, ENT_QUOTES, 'UTF-8'); ?></p>
@@ -206,10 +206,6 @@ $showNewPasswordForm = $verifiedRole !== ''
             <form method="post" action="forgot_password.php?stage=new-password">
                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8'); ?>">
                 <input type="hidden" name="action" value="save_new_password">
-                <div class="field">
-                    <label for="verified_email">Gmail</label>
-                    <input id="verified_email" type="email" value="<?php echo htmlspecialchars($verifiedEmail, ENT_QUOTES, 'UTF-8'); ?>" autocomplete="email" readonly>
-                </div>
                 <div class="field">
                     <label for="new_password">New password</label>
                     <div class="password-input-wrap">

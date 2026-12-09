@@ -4,8 +4,11 @@
 		{
 			"label": "Run Panaderia Login",
 			"type": "shell",
-			"command": "php",
+			"command": "env",
 			"args": [
+				"APP_ENV=demo",
+				"DEMO_PASSWORD_RESET=true",
+				"php",
 				"-S",
 				"0.0.0.0:8000",
 				"-t",

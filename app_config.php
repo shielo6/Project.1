@@ -1,4 +1,5 @@
 <?php
+date_default_timezone_set('Asia/Manila');
 /**
  * Central configuration for Panaderia Pilipina.
  *

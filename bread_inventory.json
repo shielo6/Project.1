@@ -1,57 +1,57 @@
 [
     {
         "name": "Pandesal",
-        "stock": 108,
+        "stock": 104,
         "status": "Healthy"
     },
     {
         "name": "Ensaymada",
-        "stock": 42,
-        "status": "Healthy"
+        "stock": 0,
+        "status": "Out of Stock"
     },
     {
         "name": "Spanish Bread",
-        "stock": 84,
+        "stock": 78,
         "status": "Healthy"
     },
     {
         "name": "Hopia",
-        "stock": 28,
+        "stock": 21,
         "status": "Healthy"
     },
     {
         "name": "Ube Bread",
-        "stock": 67,
+        "stock": 65,
         "status": "Healthy"
     },
     {
         "name": "Cheese Roll",
-        "stock": 55,
+        "stock": 50,
         "status": "Healthy"
     },
     {
         "name": "Monay",
-        "stock": 19,
+        "stock": 18,
         "status": "Healthy"
     },
     {
         "name": "Pan de Coco",
-        "stock": 30,
+        "stock": 27,
         "status": "Healthy"
     },
     {
         "name": "Putok (Star Bread)",
-        "stock": 30,
+        "stock": 29,
         "status": "Healthy"
     },
     {
         "name": "Pan de Monggo",
-        "stock": 30,
+        "stock": 27,
         "status": "Healthy"
     },
     {
         "name": "Bicho-Bicho",
-        "stock": 29,
+        "stock": 26,
         "status": "Healthy"
     },
     {
@@ -61,12 +61,12 @@
     },
     {
         "name": "Pan de Leche",
-        "stock": 30,
+        "stock": 27,
         "status": "Healthy"
     },
     {
         "name": "Pianono",
-        "stock": 30,
+        "stock": 28,
         "status": "Healthy"
     }
 ]
